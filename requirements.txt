@@ -1,0 +1,22 @@
+# Retail Analytics CV — Python dependencies
+# Install with:  pip install -r requirements.txt
+
+# Computer vision & tracking
+ultralytics>=8.0.0        # YOLOv8 detection, pose, ByteTrack
+opencv-python>=4.8.0      # video I/O, drawing, heatmap colourmap
+
+# Numerical
+numpy>=1.24.0
+
+# Configuration
+pyyaml>=6.0
+
+# Database
+pymysql>=1.1.0            # pure-Python MySQL driver (used by db_connector.py)
+mysql-connector-python>=8.0.0  # alternative driver / for reference
+
+# Web API
+flask>=3.0.0
+
+# File-watcher for zones.json hot-reload
+watchdog>=3.0.0

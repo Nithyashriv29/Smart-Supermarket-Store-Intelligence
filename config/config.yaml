@@ -1,0 +1,130 @@
+# =============================================================================
+#  Retail Analytics CV  —  Central Configuration
+#  Edit this file to reconfigure the pipeline without touching source code.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Video source
+# -----------------------------------------------------------------------------
+# Video source — set to null for dashboard-only mode (no camera/video needed).
+# Options:
+#   video_source: null                                # dashboard-only (upload / auto-demo)
+#   video_source: "data/raw_videos/checkout.mp4"     # recorded video file
+#   video_source: 0                                    # live webcam
+video_source: null
+camera_id:    "cam_01"                        # identifier written to every DB record
+
+# Target frame-processing rate (FPS).  Frames are dropped when CV falls behind.
+# Set to 0 for unlimited (process every frame).
+target_fps: 10
+
+# Output resolution – every frame is resized to this before CV processing.
+frame_width:  1280
+frame_height: 720
+
+# -----------------------------------------------------------------------------
+# Model weights  (relative to project root; auto-downloaded by Ultralytics)
+# -----------------------------------------------------------------------------
+oos_model:      "models/oos_yolov8.pt"    # custom YOLOv8 shelf-gap model
+tracking_model: "yolov8n.pt"              # person detection + ByteTrack
+pose_model:     "yolov8n-pose.pt"         # 17-keypoint COCO pose
+det_model:      "yolov8n.pt"              # mobility-aid detection (wheelchair class 61)
+
+# -----------------------------------------------------------------------------
+# Confidence thresholds  (float 0.0–1.0; defaults to 0.5 when omitted)
+# -----------------------------------------------------------------------------
+oos_confidence:      0.5
+tracking_confidence: 0.5
+pose_confidence:     0.5
+
+# -----------------------------------------------------------------------------
+# Device  ("cpu" | "cuda:0" | "cuda:1" …)
+# -----------------------------------------------------------------------------
+device: "cpu"
+
+# -----------------------------------------------------------------------------
+# Footfall counting line  (fraction of frame height, 0.0 = top, 1.0 = bottom)
+# -----------------------------------------------------------------------------
+line_y_fraction: 0.65
+
+# Re-identification window: frames a track may be absent before losing its ID
+reid_window: 30
+
+# Track-loss threshold: consecutive frames without detection before dwell flush
+track_loss_threshold: 15
+
+# -----------------------------------------------------------------------------
+# Cooldown intervals  (seconds) — suppress duplicate DB inserts
+# -----------------------------------------------------------------------------
+oos_cooldown:        60    # seconds between OOS alerts for the same zone
+footfall_cooldown:    0    # 0 = every crossing is logged (no suppression)
+dwell_cooldown:      30    # seconds between dwell records for same track+zone
+assistance_cooldown: 120   # seconds between assistance alerts for same track+reason
+
+# -----------------------------------------------------------------------------
+# Assistance detection
+# -----------------------------------------------------------------------------
+prolonged_stop_seconds: 5     # seconds stationary in-zone before alert
+stop_radius_px:         50     # pixel radius within which centroid is "stationary"
+raised_hand_conf:       0.50   # minimum keypoint confidence for raised-hand check
+raised_frames_req:       2     # consecutive frames wrist must be above shoulder
+mobility_aid_iou:       0.10   # minimum IoU to match person bbox with wheelchair bbox
+
+# Annotation colours per alert reason  (BGR)
+alert_colours:
+  raised_hand:    [0, 30, 255]
+  prolonged_stop: [0, 165, 255]
+  mobility_aid:   [255, 50, 50]
+
+# -----------------------------------------------------------------------------
+# Heatmap
+# -----------------------------------------------------------------------------
+heatmap_grid_resolution: 8          # grid cell size in pixels
+heatmap_colormap: "JET"             # OpenCV colormap name
+heatmap_opacity:  0.40              # blend weight (0.0–1.0)
+heatmap_decay:    0.998             # per-frame decay multiplier
+heatmap_export_interval_minutes: 5  # write PNG snapshot every N minutes
+
+# -----------------------------------------------------------------------------
+# Database credentials 
+# -----------------------------------------------------------------------------
+db_host:     "localhost"
+db_port:     3306
+db_name:     "retail_analytics"
+db_user:     "root"
+db_password: "NewPassword123"
+
+# -----------------------------------------------------------------------------
+# Flask REST API
+# -----------------------------------------------------------------------------
+api_host:  "0.0.0.0"
+api_port:  5000
+api_debug: false
+
+# -----------------------------------------------------------------------------
+# Output directories
+# -----------------------------------------------------------------------------
+output_dir:   "data/outputs"
+heatmap_dir:  "data/outputs/heatmaps"
+# -----------------------------------------------------------------------------
+# Self-Checkout Billing
+# -----------------------------------------------------------------------------
+billing_model:      "models/billing_yolov8.pt"
+billing_confidence: 0.25
+billing_confirm_frames: 8   # consecutive in-zone frames before item is billed
+
+product_prices:   # class names from models/billing_yolov8.pt
+  Afia Drink:            45.0
+  Cadburry Chocolate:    80.0
+  Cocacola Soft Drink:   40.0
+  Kabras Sugar:          120.0
+  Monster Energy Drink:  110.0
+  RedBull:               125.0
+  Royco Mchuzi Mix:       65.0
+  Unga Wa Dola:           95.0
+
+# -----------------------------------------------------------------------------
+# Auto-Demo Mode
+# -----------------------------------------------------------------------------
+demo_images_dir: "data/billing_dataset/test/images"
+demo_interval_seconds: 3

@@ -1,0 +1,14 @@
+# Training dataset config for billing_yolov8.pt
+# Class names must match models/billing_yolov8.pt (read from model weights)
+names:
+- Afia Drink
+- Cadburry Chocolate
+- Cocacola Soft Drink
+- Kabras Sugar
+- Monster Energy Drink
+- RedBull
+- Royco Mchuzi Mix
+- Unga Wa Dola
+
+nc: 8
+path: D:\WIPRO_project\Retail_Analytics_CV\data\billing_dataset
